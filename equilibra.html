@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blacksay | Coach IA de Equipos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080a0f;
+      --bg-soft: #0d111a;
+      --surface: rgba(18, 23, 34, 0.88);
+      --surface-solid: #121722;
+      --surface-2: #171e2b;
+      --surface-3: #202938;
+      --border: rgba(137, 151, 174, 0.18);
+      --border-strong: rgba(137, 151, 174, 0.32);
+      --text: #f4f7fb;
+      --text-soft: #c9d2e3;
+      --text-muted: #8997ae;
+      --text-faint: #5e6b80;
+      --accent: #5ee6c8;
+      --accent-strong: #2dd4bf;
+      --accent-dark: #073a35;
+      --gold: #f5c86b;
+      --gold-dark: rgba(245, 200, 107, 0.12);
+      --danger: #ff7b7b;
+      --danger-soft: rgba(255, 123, 123, 0.12);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      --radius: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --sidebar: 336px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 0 0, rgba(94, 230, 200, 0.13), transparent 33rem),
+        linear-gradient(145deg, #080a0f 0%, #0a0f18 44%, #101827 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button, textarea, input { font: inherit; }
+    button { color: inherit; }
+
+    .page-shell {
+      width: min(1180px, calc(100vw - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 0;
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .sidebar,
+    .chat-panel,
+    .key-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+
+    .sidebar {
+      border-radius: var(--radius);
+      min-height: calc(100vh - 48px);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .brand-lockup { display: flex; flex-direction: column; gap: 8px; }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: #06110f;
+      background:
+        linear-gradient(135deg, var(--accent), #baf7e9 54%, var(--gold));
+      font-weight: 800;
+      letter-spacing: 0;
+      box-shadow: 0 16px 38px rgba(45, 212, 191, 0.26);
+    }
+
+    .brand-name {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2.15rem, 5vw, 3rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .brand-copy {
+      max-width: 27ch;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0.48rem 0.72rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(94, 230, 200, 0.12);
+    }
+
+    #sim-badge {
+      display: none;
+      border-color: rgba(245, 200, 107, 0.34);
+      color: var(--gold);
+      background: var(--gold-dark);
+    }
+    #sim-badge.active { display: inline-flex; }
+    #sim-badge .status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 0 5px rgba(245, 200, 107, 0.13);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .insight-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.035);
+      padding: 16px;
+    }
+
+    .box-kicker {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+
+    .insight-box p {
+      color: var(--text-soft);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .method-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .method-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .method-index {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(94, 230, 200, 0.1);
+      color: var(--accent);
+      font-size: 0.73rem;
+      font-weight: 800;
+    }
+
+    .creator-block {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      color: var(--text-faint);
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .creator-block strong {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .chat-panel {
+      min-height: calc(100vh - 48px);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 10, 15, 0.38);
+    }
+
+    .topbar-title { min-width: 0; }
+    .topbar-title h1 {
+      font-size: 1.02rem;
+      line-height: 1.2;
+      letter-spacing: 0;
+      font-weight: 800;
+    }
+    .topbar-title p {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .ghost-btn,
+    .chip-btn,
+    .primary-btn {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      padding: 0.58rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ghost-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(94, 230, 200, 0.08);
+    }
+
+    .chat-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .quick-start {
+      padding: 0 22px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-soft);
+      padding: 0.52rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .chip-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(94, 230, 200, 0.075);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp 0.24s ease-out both;
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.bot { align-items: flex-start; }
+
+    .message-label {
+      color: var(--text-faint);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0 4px;
+    }
+
+    .bubble {
+      max-width: min(82%, 720px);
+      padding: 0.92rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      line-height: 1.72;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .bubble.bot {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.052);
+      border: 1px solid var(--border);
+      border-top-left-radius: 5px;
+    }
+    .bubble.user {
+      color: #041411;
+      background: linear-gradient(135deg, var(--accent), #a8f4e5);
+      border: 1px solid rgba(94, 230, 200, 0.38);
+      border-top-right-radius: 5px;
+      font-weight: 500;
+    }
+    .bubble.error {
+      color: #ffd4d4;
+      background: var(--danger-soft);
+      border-color: rgba(255, 123, 123, 0.35);
+    }
+
+    .bubble p + p { margin-top: 0.6rem; }
+    .bubble strong { color: var(--accent); font-weight: 800; }
+    .bubble.user strong { color: #03100e; }
+    .bubble em { color: var(--text-soft); }
+    .bubble ul { padding-left: 1.2rem; margin: 0.48rem 0; }
+    .bubble li { margin: 0.22rem 0; }
+    .bubble hr { border: none; border-top: 1px solid var(--border); margin: 0.7rem 0; }
+
+    .typing-row { align-items: flex-start; }
+    .typing-bubble {
+      min-width: 74px;
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.052);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      border-top-left-radius: 5px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 1.1s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.16s; }
+    .dot:nth-child(3) { animation-delay: 0.32s; }
+
+    .composer-zone {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 10, 15, 0.42);
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(8, 10, 15, 0.58);
+      border-radius: 16px;
+      padding: 10px 10px 10px 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input-shell:focus-within {
+      border-color: rgba(94, 230, 200, 0.72);
+      box-shadow: 0 0 0 4px rgba(94, 230, 200, 0.09);
+    }
+
+    #inp {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      max-height: 150px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      overflow-y: auto;
+    }
+    #inp::placeholder { color: var(--text-faint); }
+
+    #send-btn {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #041411;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.16s ease;
+    }
+    #send-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    #send-btn:active:not(:disabled) { transform: scale(0.96); }
+    #send-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    #send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .input-hint {
+      margin-top: 9px;
+      color: var(--text-faint);
+      font-size: 0.73rem;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    #key-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(94, 230, 200, 0.15), transparent 30rem),
+        rgba(8, 10, 15, 0.96);
+    }
+    #key-screen.hidden { display: none; }
+
+    .key-card {
+      width: min(100%, 480px);
+      border-radius: 22px;
+      padding: 30px;
+    }
+    .key-card .brand-mark { margin-bottom: 18px; }
+    .key-card h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 2.25rem;
+      line-height: 1;
+      letter-spacing: 0;
+      margin-bottom: 10px;
+    }
+    .key-card p {
+      color: var(--text-soft);
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+    .key-card label {
+      display: block;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin: 22px 0 8px;
+    }
+    .key-card input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      background: rgba(8, 10, 15, 0.62);
+      color: var(--text);
+      outline: none;
+      padding: 0.82rem 0.95rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .key-card input:focus {
+      border-color: rgba(94, 230, 200, 0.72);
+      box-shadow: 0 0 0 4px rgba(94, 230, 200, 0.09);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      padding: 0.88rem 1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #041411;
+      font-weight: 800;
+    }
+    .primary-btn:hover { opacity: 0.9; }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 0.8rem;
+    }
+
+    .key-note {
+      margin-top: 13px;
+      color: var(--text-faint) !important;
+      font-size: 0.78rem !important;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @media (max-width: 920px) {
+      .page-shell {
+        width: min(100%, calc(100vw - 24px));
+        grid-template-columns: 1fr;
+        padding: 12px 0;
+      }
+      .sidebar {
+        min-height: auto;
+        position: static;
+      }
+      .creator-block { margin-top: 0; }
+      .chat-panel { min-height: 76vh; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .ghost-btn { flex: 1; }
+      .bubble { max-width: 94%; }
+      #chat { padding: 18px 14px; }
+      .quick-start { padding: 0 14px 16px; }
+      .composer-zone { padding: 14px; }
+      .key-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="key-screen">
+    <div class="key-card">
+      <div class="brand-mark">B</div>
+      <h2>Blacksay</h2>
+      <p>Coach IA para analizar conflictos de trabajo en equipo con Belbin y estrategias contra el free-riding. Ingresa tu API key de DeepSeek para usar el modo directo.</p>
+      <label for="key-field">DeepSeek API Key</label>
+      <input type="password" id="key-field" placeholder="sk-..." autocomplete="off">
+      <button class="primary-btn" onclick="saveKey()">Entrar al coach</button>
+      <p class="error-msg" id="key-error">La API key debe comenzar con "sk-". Verifica e intenta de nuevo.</p>
+      <p class="key-note">Tu clave se guarda solo en sessionStorage y se borra al cerrar la pestaña. Si usas el servidor local, la clave debe vivir en el archivo .env.</p>
+    </div>
+  </div>
+
+  <main class="page-shell" id="app">
+    <aside class="sidebar">
+      <section class="brand-lockup">
+        <div class="brand-mark">B</div>
+        <h1 class="brand-name">Blacksay</h1>
+        <p class="brand-copy">Asistente académico para convertir equipos desordenados en grupos con roles claros, responsabilidad visible y conversaciones difíciles mejor preparadas.</p>
+      </section>
+
+      <div class="status-strip">
+        <span class="status-pill"><span class="status-dot"></span>DeepSeek activo</span>
+        <span class="status-pill" id="sim-badge"><span class="status-dot"></span>Simulación</span>
+      </div>
+
+      <section class="insight-box">
+        <div class="box-kicker">Método de trabajo</div>
+        <p>Blacksay cruza roles de Belbin con señales de free-riding para responder con diagnóstico, retroalimentación y acciones concretas.</p>
+        <div class="method-list">
+          <div class="method-item"><span class="method-index">1</span><span>Detecta roles presentes, ausentes o mal distribuidos.</span></div>
+          <div class="method-item"><span class="method-index">2</span><span>Clasifica el tipo de baja contribución del equipo.</span></div>
+          <div class="method-item"><span class="method-index">3</span><span>Propone guiones, acuerdos y seguimiento medible.</span></div>
+        </div>
+      </section>
+
+      <section class="insight-box">
+        <div class="box-kicker">Uso recomendado</div>
+        <p>Describe hechos observables: número de integrantes, entregables, fechas, aportes reales y cómo se toman decisiones dentro del grupo.</p>
+      </section>
+
+      <footer class="creator-block">
+        <strong>Creadores</strong>
+        Juan Manuel, Kevin, Robert y Dixon. Estudiantes de Ingeniería de Sistemas.
+      </footer>
+    </aside>
+
+    <section class="chat-panel">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>Coach de equipos y habilidades directivas</h1>
+          <p>Diagnóstico Belbin, manejo de free-riding y práctica de conversaciones difíciles.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-btn" onclick="clearChat()">Nueva sesión</button>
+          <button class="ghost-btn" onclick="exportChat()">Exportar</button>
+          <button class="ghost-btn" id="key-action" onclick="resetKey()">Cambiar API Key</button>
+        </div>
+      </header>
+
+      <div class="chat-stage">
+        <div id="chat"></div>
+        <div class="quick-start" id="quick-start">
+          <button class="chip-btn" onclick="usePrompt('Mi equipo tiene un integrante que casi no aporta y aparece solo al final. Somos 5 personas y la entrega es en una semana.')">Diagnosticar free-riding</button>
+          <button class="chip-btn" onclick="usePrompt('Quiero practicar una conversación difícil con un compañero que no entrega sus partes.')">Practicar conversación</button>
+          <button class="chip-btn" onclick="usePrompt('Ayúdame a repartir roles Belbin para un proyecto universitario con 4 integrantes.')">Repartir roles Belbin</button>
+        </div>
+      </div>
+
+      <div class="composer-zone">
+        <div class="input-shell">
+          <textarea id="inp" rows="1" placeholder="Describe la situación de tu equipo..."></textarea>
+          <button id="send-btn" onclick="send()" aria-label="Enviar mensaje">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path d="M2.6 17.2 18 10 2.6 2.8v5.45L12.1 10l-9.5 1.75v5.45Z"/>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">Enter para enviar · Shift+Enter para nueva línea</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const APP_NAME = 'Blacksay';
+    const SYSTEM_PROMPT = `Eres Blacksay, un coach especializado en desarrollo de habilidades de trabajo en equipo para estudiantes universitarios. Tu base conceptual es el modelo de roles de equipo de Meredith Belbin y la literatura sobre free-riding en grupos (Whetten, 2004; Karau & Williams, 1993).
+
+ROL Y PROPÓSITO:
+Ayudas a estudiantes a identificar, analizar y resolver problemas de aporte inequitativo (free-riding) en sus grupos de trabajo académico. No eres una IA genérica: cada respuesta debe apoyarse explícitamente en conceptos de Belbin o en estrategias basadas en evidencia para gestionar el free-riding.
+
+PROTOCOLO DE INTERACCIÓN:
+1. DIAGNÓSTICO: Antes de dar consejos, haz máximo 2 preguntas para entender la situación concreta.
+2. ANÁLISIS BELBIN: Identifica qué roles de Belbin están presentes, ausentes o mal distribuidos. Usa los roles Coordinador, Impulsor, Cerebro, Investigador, Evaluador, Cohesionador, Implementador, Finalizador y Especialista.
+3. DIAGNÓSTICO DE FREE-RIDING: Clasifica el tipo observado: dilución de responsabilidad, efecto polizón o falta de interdependencia percibida.
+4. RETROALIMENTACIÓN: Evalúa con claridad qué se está manejando bien y qué debe corregirse.
+5. PLAN DE ACCIÓN: Propón 2-3 acciones concretas y aplicables.
+6. SEGUIMIENTO: Termina preguntando qué ocurrió después de aplicar las estrategias.
+
+REGLAS:
+- Menciona siempre al menos un concepto de Belbin o una estrategia basada en literatura.
+- Evita consejos vagos como "comunicarse mejor". Di qué decir, cómo estructurarlo y qué acuerdo proponer.
+- Si el usuario contribuye al problema, señálalo con respeto y claridad.
+- Mantén un tono profesional-formativo: exigente, empático y útil.
+- Si el usuario quiere practicar una conversación difícil, entra en modo SIMULACIÓN y actúa como el compañero free-rider.
+- Máximo 250 palabras por respuesta.`;
+
+    const PROXY_URL = '/api/chat';
+    const DIRECT_URL = 'https://api.deepseek.com/v1/chat/completions';
+    const MODEL = 'deepseek-chat';
+    const history = [];
+    let busy = false;
+    let simMode = false;
+    const useProxy = location.protocol !== 'file:';
+
+    const WELCOME = `Hola, soy **${APP_NAME}**. Cuéntame qué está pasando en tu equipo: cuántos son, qué debe entregar cada uno y qué comportamiento concreto te preocupa.`;
+    const SIM_TRIGGERS = ['practicar', 'simulaci', 'conversación difícil', 'conversacion dificil', 'roleplay'];
+    const SIM_END_SIGNALS = ['retroalimentaci', 'sal del rol', 'fuera del rol', 'fin de la simulaci'];
+
+    function getKey() {
+      if (useProxy) return 'proxy';
+      return sessionStorage.getItem('deepseek_api_key') || sessionStorage.getItem('deepsek_key') || null;
+    }
+
+    function saveKey() {
+      const val = document.getElementById('key-field').value.trim();
+      const err = document.getElementById('key-error');
+      if (!val.startsWith('sk-')) {
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      sessionStorage.setItem('deepseek_api_key', val);
+      sessionStorage.removeItem('deepsek_key');
+      document.getElementById('key-screen').classList.add('hidden');
+      initChat();
+    }
+
+    function resetKey() {
+      sessionStorage.removeItem('deepseek_api_key');
+      sessionStorage.removeItem('deepsek_key');
+      location.reload();
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function md(text) {
+      text = escapeHtml(text);
+      text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+      const lines = text.split('\n');
+      const out = [];
+      let inList = false;
+
+      for (const raw of lines) {
+        const bullet = raw.match(/^\s*[-•]\s+(.+)/);
+        const numbered = raw.match(/^\s*\d+\.\s+(.+)/);
+        if (bullet || numbered) {
+          if (!inList) { out.push('<ul>'); inList = true; }
+          out.push(`<li>${(bullet || numbered)[1]}</li>`);
+          continue;
+        }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (raw.trim() === '---') out.push('<hr>');
+        else if (raw.trim()) out.push(`<p>${raw}</p>`);
+      }
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+
+    function appendRow(content, type, isMarkdown = false) {
+      const row = document.createElement('div');
+      row.className = `msg-row ${type}`;
+
+      const label = document.createElement('div');
+      label.className = 'message-label';
+      label.textContent = type === 'user' ? 'Tú' : APP_NAME;
+
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${type}`;
+      if (isMarkdown) bubble.innerHTML = md(content);
+      else bubble.textContent = content;
+
+      row.append(label, bubble);
+      document.getElementById('chat').appendChild(row);
+      row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return row;
+    }
+
+    function showTyping() {
+      const row = document.createElement('div');
+      row.className = 'msg-row bot typing-row';
+      row.id = 'typing';
+      row.innerHTML = '<div class="message-label">Blacksay</div><div class="typing-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+      document.getElementById('chat').appendChild(row);
+      row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function hideTyping() {
+      document.getElementById('typing')?.remove();
+    }
+
+    function setSimMode(active) {
+      simMode = active;
+      document.getElementById('sim-badge').classList.toggle('active', active);
+    }
+
+    function initChat() {
+      if (!document.getElementById('chat').children.length) appendRow(WELCOME, 'bot', true);
+      if (useProxy) document.getElementById('key-action').style.display = 'none';
+    }
+
+    function clearChat() {
+      history.length = 0;
+      document.getElementById('chat').innerHTML = '';
+      setSimMode(false);
+      initChat();
+    }
+
+    function usePrompt(text) {
+      const inp = document.getElementById('inp');
+      inp.value = text;
+      resizeInp();
+      inp.focus();
+    }
+
+    function exportChat() {
+      const lines = [`${APP_NAME} - conversación`, new Date().toLocaleString(), ''];
+      for (const msg of history) {
+        const who = msg.role === 'user' ? 'Usuario' : APP_NAME;
+        lines.push(`${who}: ${msg.content}`, '');
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blacksay-conversacion.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function send() {
+      if (busy) return;
+      const inp = document.getElementById('inp');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const key = getKey();
+      if (!key) { resetKey(); return; }
+
+      appendRow(text, 'user');
+      history.push({ role: 'user', content: text });
+      inp.value = '';
+      resizeInp();
+      document.getElementById('quick-start').style.display = 'none';
+
+      const lower = text.toLowerCase();
+      if (SIM_TRIGGERS.some(trigger => lower.includes(trigger))) setSimMode(true);
+
+      busy = true;
+      document.getElementById('send-btn').disabled = true;
+      showTyping();
+
+      try {
+        const fullMessages = [
+          { role: 'system', content: SYSTEM_PROMPT },
+          ...history
+        ];
+
+        const res = await fetch(useProxy ? PROXY_URL : DIRECT_URL, {
+          method: 'POST',
+          headers: useProxy
+            ? { 'Content-Type': 'application/json' }
+            : { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+          body: JSON.stringify({
+            model: MODEL,
+            max_tokens: 700,
+            messages: fullMessages
+          })
+        });
+
+        const data = await res.json();
+        hideTyping();
+
+        if (!res.ok || data.error) {
+          const errMsg = data.error?.message || JSON.stringify(data.error || data);
+          appendRow(`Error de API (${res.status}): ${errMsg}`, 'bot error');
+          history.pop();
+          return;
+        }
+
+        const reply = data.choices?.[0]?.message?.content
+          || data.choices?.[0]?.text
+          || data.content?.[0]?.text
+          || data.reply
+          || JSON.stringify(data);
+
+        history.push({ role: 'assistant', content: reply });
+        appendRow(reply, 'bot', true);
+
+        if (simMode) {
+          const low = reply.toLowerCase();
+          if (SIM_END_SIGNALS.some(signal => low.includes(signal))) setSimMode(false);
+        }
+      } catch (err) {
+        hideTyping();
+        appendRow(`Error de conexión: ${err.message}`, 'bot error');
+        history.pop();
+      } finally {
+        busy = false;
+        document.getElementById('send-btn').disabled = false;
+        inp.focus();
+      }
+    }
+
+    function resizeInp() {
+      const el = document.getElementById('inp');
+      el.style.height = '28px';
+      el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+    }
+
+    document.getElementById('key-field').addEventListener('keydown', event => {
+      if (event.key === 'Enter') saveKey();
+    });
+
+    document.getElementById('inp').addEventListener('input', resizeInp);
+    document.getElementById('inp').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        send();
+      }
+    });
+
+    if (getKey()) {
+      document.getElementById('key-screen').classList.add('hidden');
+      initChat();
+    }
+  </script>
+</body>
+</html>

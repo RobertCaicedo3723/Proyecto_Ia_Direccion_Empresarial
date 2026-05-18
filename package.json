@@ -1,0 +1,16 @@
+{
+  "name": "blacksay-proxy",
+  "version": "1.2.0",
+  "description": "Proxy para Blacksay: reenvia peticiones a DeepSeek y mantiene la API key en el servidor.",
+  "main": "server.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7"
+  }
+}
